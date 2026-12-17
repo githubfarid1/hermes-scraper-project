@@ -96,6 +96,7 @@ def get_new_proxy():
 def get_captcha_url(response, targeturl):
     restext = response.body().decode("utf-8")
     resheaders = response.all_headers()
+    breakpoint()
     dd_cookie = resheaders.get('set-cookie').split('datadome=')[1].split(';')[0]
     soup = BeautifulSoup(restext, 'html.parser')
     script_tag = soup.find('script')
@@ -126,31 +127,36 @@ def get_captcha_url(response, targeturl):
         url = f"{captcha_url}?initialCid={dd['cid']}&hash={dd['hsh']}&cid={dd_cookie}&t={dd['t']}&referer={quote_plus(targeturl)}&s={dd['s']}&e={dd['e']}&dm=cd"
         
         url = url.replace("==", "%3D%3D")
-        if "t=bv" in url:
-            return False    
-        else:
-            return url    
+        # if "t=bv" in url:
+        #     return False    
+        # else:
+        #     return url
+        return url    
     else:
         return False
 
 def get_cookies():
     response = False
     while True:
-        urldecoy = urls[random.choice(range(0, len(urls)))]
+        urldecoy = "https://www.hermes.com/us/en/contact-us/"#urls[random.choice(range(0, len(urls)))]
         print("get new cookies", '...', flush=True, end="")
         proxycamoufox, proxies = get_new_proxy()
-        with Camoufox(headless=True, proxy=proxycamoufox, geoip=True, os=('macos','windows', 'linux'), screen=Screen(max_width=1920, max_height=1080)) as browser:
-            page = browser.new_page(locale="en-US", java_script_enabled=True)
+        with Camoufox(headless=False, geoip=True, os=('macos','windows', 'linux'), screen=Screen(max_width=1920, max_height=1080), proxy=proxycamoufox) as browser:
+        # with Camoufox(headless=False, geoip=True, os=('macos'), screen=Screen(max_width=1920, max_height=1080)) as browser:
+            
             try:
+                page = browser.new_page(locale="en-US", java_script_enabled=True, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 12_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/7.0.4 Mobile/16B91 Safari/605.1.15")
                 response = page.goto(urldecoy, timeout=60000, wait_until="networkidle")    
                 # breakpoint()
                 page.wait_for_selector("iframe", timeout=60000)
                 # page.wait_for_selector('iframe')
                 captcha_url = get_captcha_url(response=response, targeturl=urldecoy)
+                # breakpoint()
                 if captcha_url:
-                    print(captcha_url)
+                    # print(captcha_url)
                     if 't=bv' in captcha_url:
                         print("Blocked")
+                        # breakpoint()
                         continue
                     else:
                         #todo: solve captcha url with 2captcha or captchasolver
